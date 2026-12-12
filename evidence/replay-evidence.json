@@ -1,0 +1,247 @@
+{
+  "deadlock": {
+    "verdict": "mutual_block",
+    "summary": "互堵：M 车（F-00003）在 2格，E 车（E-00004）在 4格，同拍争用 3格，两边回报均未到达。",
+    "items": [
+      {
+        "car": "M",
+        "order_id": "F-00003",
+        "position": 2,
+        "position_label": "2格",
+        "from": 2,
+        "to": 3,
+        "step": "2格→3格",
+        "pending_since": 3,
+        "kind": "conflict",
+        "report_status": "missing",
+        "report_id": "R-00005"
+      },
+      {
+        "car": "E",
+        "order_id": "E-00004",
+        "position": 4,
+        "position_label": "4格",
+        "from": 4,
+        "to": 3,
+        "step": "4格→3格",
+        "pending_since": 3,
+        "kind": "conflict",
+        "report_status": "missing",
+        "report_id": "R-00006"
+      }
+    ],
+    "positions": {
+      "M": 2,
+      "E": 4
+    },
+    "pid": 17288
+  },
+  "hotfix": {
+    "ok": true,
+    "pid": 17288,
+    "previous_mode": "legacy",
+    "mode": "fixed",
+    "scheduler_version": 2,
+    "reconciled": [
+      {
+        "car": "M",
+        "order_id": "F-00003",
+        "position": 2,
+        "from": 2,
+        "to": 3
+      },
+      {
+        "car": "E",
+        "order_id": "E-00004",
+        "position": 4,
+        "from": 4,
+        "to": 3
+      }
+    ],
+    "tick": 3,
+    "positions": {
+      "M": 2,
+      "E": 4
+    }
+  },
+  "fixed_rounds": [
+    {
+      "no": 1,
+      "status": "completed",
+      "start_tick": 0,
+      "completed_tick": 11,
+      "orders": {
+        "M": "F-00003",
+        "E": "E-00004"
+      },
+      "arrivals": {
+        "E": 9,
+        "M": 11
+      },
+      "deadline": 12,
+      "elapsed": 11
+    }
+  ],
+  "held": {
+    "diagnostics": {
+      "verdict": "waiting_report",
+      "label": "等回报",
+      "summary": "等回报：M 车（F-00005）在 1格，步骤 料库站→1格 的回报状态为 held，车辆不能接令。",
+      "items": [
+        {
+          "car": "M",
+          "order_id": "F-00005",
+          "position": 1,
+          "position_label": "1格",
+          "from": 0,
+          "to": 1,
+          "step": "料库站→1格",
+          "pending_since": 1,
+          "kind": "report",
+          "report_status": "held",
+          "report_id": "R-00017"
+        }
+      ],
+      "blocked": [],
+      "conflict_groups": [],
+      "mode": "fixed",
+      "tick": 1,
+      "positions": {
+        "M": 1,
+        "E": 5
+      },
+      "read_only": true
+    },
+    "E_pos": 3
+  },
+  "release": {
+    "first": {
+      "ok": true,
+      "released": [
+        "R-00017"
+      ],
+      "pid": 17288,
+      "tick": 3
+    },
+    "second": {
+      "ok": true,
+      "released": [],
+      "pid": 17288,
+      "tick": 3
+    }
+  },
+  "delivery": {
+    "round": {
+      "no": 1,
+      "status": "completed",
+      "start_tick": 0,
+      "completed_tick": 10,
+      "orders": {
+        "M": "F-00005",
+        "E": "E-00006"
+      },
+      "arrivals": {
+        "M": 8,
+        "E": 10
+      },
+      "deadline": 12
+    },
+    "counts": {
+      "F-00005": 1,
+      "E-00006": 1
+    },
+    "stats": {
+      "orders_received": 2,
+      "orders_delivered": 2,
+      "delivery_records": 2,
+      "duplicate_deliveries": 0,
+      "commands": 14,
+      "reports": 14
+    }
+  },
+  "rollback": {
+    "diagnostics": {
+      "verdict": "mutual_block",
+      "label": "互堵",
+      "summary": "互堵：M 车（E-00008）在 4格，E 车（F-00007）在 2格，同拍争用 3格，两边回报均未到达。",
+      "items": [
+        {
+          "car": "M",
+          "order_id": "E-00008",
+          "position": 4,
+          "position_label": "4格",
+          "from": 4,
+          "to": 3,
+          "step": "4格→3格",
+          "pending_since": 13,
+          "kind": "conflict",
+          "report_status": "missing",
+          "report_id": "R-00035"
+        },
+        {
+          "car": "E",
+          "order_id": "F-00007",
+          "position": 2,
+          "position_label": "2格",
+          "from": 2,
+          "to": 3,
+          "step": "2格→3格",
+          "pending_since": 13,
+          "kind": "conflict",
+          "report_status": "missing",
+          "report_id": "R-00036"
+        }
+      ],
+      "blocked": [],
+      "conflict_groups": [
+        [
+          {
+            "car": "M",
+            "order_id": "E-00008",
+            "position": 4,
+            "position_label": "4格",
+            "from": 4,
+            "to": 3,
+            "step": "4格→3格",
+            "pending_since": 13,
+            "kind": "conflict",
+            "report_status": "missing",
+            "report_id": "R-00035"
+          },
+          {
+            "car": "E",
+            "order_id": "F-00007",
+            "position": 2,
+            "position_label": "2格",
+            "from": 2,
+            "to": 3,
+            "step": "2格→3格",
+            "pending_since": 13,
+            "kind": "conflict",
+            "report_status": "missing",
+            "report_id": "R-00036"
+          }
+        ]
+      ],
+      "mode": "legacy",
+      "tick": 13,
+      "positions": {
+        "M": 4,
+        "E": 2
+      },
+      "read_only": true
+    },
+    "rollback_count": 1
+  },
+  "concurrent_orders": {
+    "total": 60,
+    "ok": 60
+  },
+  "calibration": {
+    "single_car_ticks": 6,
+    "single_car_passed": true,
+    "last_round_elapsed": 10,
+    "last_round_within_12": true,
+    "duplicate_deliveries": 0
+  }
+}

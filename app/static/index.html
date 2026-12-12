@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>料盘对开 · 堵车演练台</title>
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">⇄</div>
+    <div>
+      <h1>料盘对开 · 堵车演练台</h1>
+      <p class="sub">料库送满盘 · 产线退空盘 · 五格直轨 + 第 3 格避车位</p>
+    </div>
+  </div>
+  <div class="hud">
+    <div class="hud-item"><span class="k">调度服务 PID</span><span class="v" id="hud-pid">—</span></div>
+    <div class="hud-item"><span class="k">运行时长</span><span class="v" id="hud-uptime">—</span></div>
+    <div class="hud-item"><span class="k">当前拍</span><span class="v" id="hud-tick">—</span></div>
+    <div class="hud-item"><span class="k">轮次</span><span class="v" id="hud-round">—</span></div>
+    <div class="hud-item mode" id="hud-mode-wrap"><span class="k">调度版本</span><span class="v" id="hud-mode">—</span></div>
+  </div>
+</header>
+
+<main>
+  <section class="panel track-panel">
+    <div class="panel-head">
+      <h2>站场态势</h2>
+      <div class="legend">
+        <span class="chip chip-free">空闲/直轨</span>
+        <span class="chip chip-lock">未回报锁定</span>
+        <span class="chip chip-car">车辆</span>
+        <span class="chip chip-siding">避车位</span>
+      </div>
+    </div>
+    <div class="track-wrap">
+      <div class="track" id="track">
+        <div class="node station" data-pos="0">
+          <div class="node-cap">料库站</div>
+          <div class="node-cell"><span class="car-dot" data-car="M"></span></div>
+          <div class="node-sub">满盘出库起点</div>
+        </div>
+        <div class="rail-seg"></div>
+        <div class="node cell" data-pos="1"><div class="node-cap">1 格</div><div class="node-cell"><span class="car-dot" data-car="M"></span></div></div>
+        <div class="rail-seg"></div>
+        <div class="node cell" data-pos="2"><div class="node-cap">2 格</div><div class="node-cell"><span class="car-dot" data-car="M"></span></div></div>
+        <div class="rail-seg"></div>
+        <div class="node cell pass" data-pos="3">
+          <div class="node-cap">3 格 · 会让点</div>
+          <div class="node-cell"><span class="car-dot" data-car="M"></span></div>
+          <div class="siding-link"></div>
+          <div class="node siding" data-pos="S">
+            <div class="node-cap">避车位 S</div>
+            <div class="node-cell"><span class="car-dot" data-car="M"></span></div>
+          </div>
+        </div>
+        <div class="rail-seg"></div>
+        <div class="node cell" data-pos="4"><div class="node-cap">4 格</div><div class="node-cell"><span class="car-dot" data-car="M"></span></div></div>
+        <div class="rail-seg"></div>
+        <div class="node cell" data-pos="5"><div class="node-cap">5 格</div><div class="node-cell"><span class="car-dot" data-car="M"></span></div></div>
+        <div class="rail-seg"></div>
+        <div class="node station" data-pos="6">
+          <div class="node-cap">产线站</div>
+          <div class="node-cell"><span class="car-dot" data-car="M"></span></div>
+          <div class="node-sub">空盘回库起点</div>
+        </div>
+      </div>
+    </div>
+    <div class="cars-row" id="cars-row"></div>
+  </section>
+
+  <div class="grid-2">
+    <section class="panel diag-panel">
+      <div class="panel-head">
+        <h2>只读诊断</h2>
+        <span class="ro-tag">READ-ONLY</span>
+      </div>
+      <div class="diag-verdict" id="diag-verdict">
+        <span class="badge" id="diag-badge">—</span>
+        <p id="diag-summary">等待采样…</p>
+      </div>
+      <div class="diag-block" id="diag-items"></div>
+      <div class="diag-block" id="diag-blocked"></div>
+      <p class="hint">诊断只读：不改变车辆、回报或调度策略。互堵与等回报的区分依据是「未回报指令的起止位置是否相互占用」。</p>
+    </section>
+
+    <section class="panel control-panel">
+      <div class="panel-head"><h2>值班操作</h2></div>
+      <div class="control-group">
+        <label class="ctl-label">演练推进</label>
+        <div class="btn-row">
+          <button class="btn primary" id="btn-start">开始</button>
+          <button class="btn" id="btn-pause">暂停</button>
+          <button class="btn" id="btn-step">单拍</button>
+          <label class="speed">节拍
+            <select id="sel-speed">
+              <option value="2000">2.0s</option>
+              <option value="1000" selected>1.0s</option>
+              <option value="500">0.5s</option>
+              <option value="200">0.2s</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="control-group">
+        <label class="ctl-label">下单（持续并发，全部必须成功）</label>
+        <div class="btn-row">
+          <button class="btn" id="btn-order-0">料库加单</button>
+          <button class="btn" id="btn-order-6">产线加单</button>
+          <button class="btn" id="btn-order-both">两端各一单</button>
+          <button class="btn" id="btn-order-burst">并发压单 ×20</button>
+          <button class="btn" id="btn-order-stream">持续下单：关</button>
+        </div>
+        <p class="mini">已接单 <b id="stat-received">0</b> · 已送达 <b id="stat-delivered">0</b> · 重复交付 <b id="stat-dup">0</b> · 失败请求 <b id="stat-fail">0</b></p>
+      </div>
+      <div class="control-group">
+        <label class="ctl-label">调度服务热修（不重启、不重置车位）</label>
+        <div class="btn-row">
+          <button class="btn danger" id="btn-hotfix">立即热修</button>
+          <button class="btn warn" id="btn-rollback">回退（下一轮生效）</button>
+          <button class="btn ghost" id="btn-reset">重置演练</button>
+        </div>
+        <p class="mini" id="mode-detail">—</p>
+      </div>
+      <div class="control-group">
+        <label class="ctl-label">回报闸门</label>
+        <div class="btn-row" id="hold-row"></div>
+        <p class="mini">暂扣后该车不能接令，另一车不得占用该步起止位置；放行后按原单结算一次。</p>
+      </div>
+      <div class="scheduler-log" id="scheduler-log"></div>
+    </section>
+  </div>
+
+  <div class="grid-2">
+    <section class="panel">
+      <div class="panel-head"><h2>指令流</h2><span class="count" id="cmd-count"></span></div>
+      <div class="tbl-tools">按拍筛选 <select id="flt-cmd"><option value="">全部</option></select></div>
+      <div class="table-wrap"><table class="tbl" id="tbl-commands">
+        <thead><tr><th>拍</th><th>车</th><th>单号</th><th>移动</th><th>策略</th><th>状态</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>到位回报</h2><span class="count" id="rep-count"></span></div>
+      <div class="tbl-tools">按拍筛选 <select id="flt-rep"><option value="">全部</option></select></div>
+      <div class="table-wrap"><table class="tbl" id="tbl-reports">
+        <thead><tr><th>拍</th><th>车</th><th>单号</th><th>到达</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <div class="grid-2">
+    <section class="panel">
+      <div class="panel-head"><h2>轮次</h2></div>
+      <div class="round-card" id="round-card"></div>
+      <div class="calib" id="calib"></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>事件日志</h2></div>
+      <div class="event-log" id="event-log"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <span>规则：每格限一车 · 每拍可停或移入拍初空置的相邻格 · 单车 0↔6 全程 6 拍 · 无延迟新一轮需在第 12 拍前到齐</span>
+  <span id="foot-pid"></span>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
